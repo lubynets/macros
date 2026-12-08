@@ -37,7 +37,7 @@ std::vector<double> MakeLogBins(int nbins,
 
 void PlotTPCInnerParam(
     const char* inputFile,
-    const char* outputFile = "TPCInnerParamHistos.root")
+    const char* outputFile = "PlotTPCInnerParam.root")
 {
     // Enable multithreading
     ROOT::EnableImplicitMT();
