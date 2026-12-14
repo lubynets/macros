@@ -13,8 +13,8 @@ struct Particle {
 // ---------------------------------------------------------
 
 std::vector<double> MakeLogBins(int nbins,
-                                double xmin,
-                                double xmax)
+                               double xmin,
+                               double xmax)
 {
     std::vector<double> edges(nbins + 1);
 
@@ -48,9 +48,9 @@ void PlotTPCInnerParam(
     // Histogram configuration
     // -----------------------------------------------------
 
-    const int nbins = 200;
-    const double xmin = 0.1;
-    const double xmax = 10.0;
+    const int nbins = 170;
+    const double xmin = 0.04;
+    const double xmax = 20.0;
 
     auto bins = MakeLogBins(nbins, xmin, xmax);
 
@@ -178,8 +178,11 @@ void PlotTPCInnerParam(
 
         ROOT::RDataFrame df(chain);
 
-        // Store lazy histogram results
-        std::map<int, ROOT::RDF::RResultPtr<TH1D>> histos;
+        // Store lazy histogram results separately
+        // for positive and negative particles
+
+        std::map<int, ROOT::RDF::RResultPtr<TH1D>> histosPlus;
+        std::map<int, ROOT::RDF::RResultPtr<TH1D>> histosMinus;
 
         // -------------------------------------------------
         // Book all histograms
@@ -203,10 +206,31 @@ void PlotTPCInnerParam(
                 {"fPidIndex"}
             );
 
-            histos[particle.pid] =
-                filtered.Histo1D(
+            // ---------------------------------------------
+            // Positive particles
+            // ---------------------------------------------
+
+            histosPlus[particle.pid] =
+                filtered.Filter("fSigned1Pt > 0")
+                        .Histo1D(
                     {
-                        histName.c_str(),
+                        (histName + "Plus").c_str(),
+                        histTitle.c_str(),
+                        nbins,
+                        bins.data()
+                    },
+                    "fTPCInnerParam"
+                );
+
+            // ---------------------------------------------
+            // Negative particles
+            // ---------------------------------------------
+
+            histosMinus[particle.pid] =
+                filtered.Filter("fSigned1Pt < 0")
+                        .Histo1D(
+                    {
+                        (histName + "Minus").c_str(),
                         histTitle.c_str(),
                         nbins,
                         bins.data()
@@ -216,73 +240,64 @@ void PlotTPCInnerParam(
         }
 
         // -------------------------------------------------
-        // Create canvas
-        // -------------------------------------------------
-
-        TCanvas canvas(
-            ("c_" + treeLabel).c_str(),
-            treeLabel.c_str(),
-            1000,
-            800
-        );
-
-        canvas.SetLogx();
-        canvas.SetLogy();
-
-        TLegend legend(0.65, 0.65, 0.88, 0.88);
-        legend.SetBorderSize(0);
-        legend.SetFillStyle(0);
-
-        bool first = true;
-
-        // -------------------------------------------------
-        // Draw and save histograms
+        // Save histograms
         // -------------------------------------------------
 
         output.cd();
 
         for (const auto& particle : particles) {
 
-            auto& h = histos.at(particle.pid);
+            auto& hPlus = histosPlus.at(particle.pid);
+            auto& hMinus = histosMinus.at(particle.pid);
 
-            h->SetLineColor(particle.color);
-            h->SetLineWidth(2);
+            // ---------------------------------------------
+            // Positive particles
+            // ---------------------------------------------
 
-            h->GetXaxis()->SetTitle(
+            hPlus->SetLineColor(particle.color);
+            hPlus->SetLineWidth(2);
+
+            hPlus->GetXaxis()->SetTitle(
                 "p_{TPC inner} (GeV/c)"
             );
 
-            h->GetYaxis()->SetTitle("Counts");
+            hPlus->GetYaxis()->SetTitle("Counts");
 
-            h->GetXaxis()->SetRangeUser(xmin, xmax);
+            hPlus->GetXaxis()->SetRangeUser(xmin, xmax);
+            hPlus->SetMinimum(0.5);
 
-            h->SetMinimum(0.5);
-
-            if (first) {
-                h->Draw("HIST");
-                first = false;
-            } else {
-                h->Draw("HIST SAME");
-            }
-
-            legend.AddEntry(
-                h.GetPtr(),
-                particle.name.c_str(),
-                "l"
-            );
-
-            // Save histogram
-            h->Write();
+            hPlus->Write();
 
             std::cout << "  "
-                      << particle.name
+                      << particle.name << "Plus"
                       << ": "
-                      << h->GetEntries()
+                      << hPlus->GetEntries()
+                      << " entries" << std::endl;
+
+            // ---------------------------------------------
+            // Negative particles
+            // ---------------------------------------------
+
+            hMinus->SetLineColor(particle.color);
+            hMinus->SetLineWidth(2);
+
+            hMinus->GetXaxis()->SetTitle(
+                "p_{TPC inner} (GeV/c)"
+            );
+
+            hMinus->GetYaxis()->SetTitle("Counts");
+
+            hMinus->GetXaxis()->SetRangeUser(xmin, xmax);
+            hMinus->SetMinimum(0.5);
+
+            hMinus->Write();
+
+            std::cout << "  "
+                      << particle.name << "Minus"
+                      << ": "
+                      << hMinus->GetEntries()
                       << " entries" << std::endl;
         }
-
-        legend.Draw();
-
     };
 
     // -----------------------------------------------------
