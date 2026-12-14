@@ -9,6 +9,7 @@
 #include <TH1.h>
 #include <TStyle.h>
 
+#include <algorithm>
 #include <iostream>
 #include <numeric>
 #include <utility>
@@ -19,6 +20,9 @@ using namespace HelperPlot;
 
 std::pair<double, double> EvaluateAverageExcludingOutliers(const std::vector<double>& values, const std::vector<double>& errors, double chi2Max = 1.);
 std::pair<double, double> EvaluateAverageExcludingOutliers(const TGraphErrors* graph, double from=-1e9, double to=1e9, double chi2Max=1.);
+
+std::pair<double, double> EvaluateMedian(const std::vector<double>& values, const std::vector<double>& errors);
+std::pair<double, double> EvaluateMedian(const TGraphErrors* graph, double from=-1e9, double to=1e9);
 
 const std::string sliceVarName{"pT"}; const std::string sliceVarUnit{"GeV/c"};
 // const std::string sliceVarName{"t"}; const std::string sliceVarUnit{"ps"};
@@ -31,7 +35,7 @@ void complex_vs_bdt_pdfer(const std::string& fileNameTemplate, const std::string
   gStyle->SetPadGridX(true);
   //=================================================================
   std::vector<double> bdtScores{/*0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90*/};
-  for(int i=1; i<=79; i++) {
+  for(int i=1; i<=99; i++) {
     bdtScores.emplace_back(0.01*i);
   }
   //=================================================================
@@ -131,7 +135,8 @@ void complex_vs_bdt_pdfer(const std::string& fileNameTemplate, const std::string
          variables.at(iVar) == "RawYieldsDscbAlphaR" ||
          variables.at(iVar) == "RawYieldsDscbNL" ||
          variables.at(iVar) == "RawYieldsDscbNR") {
-        const auto ave = EvaluateAverageExcludingOutliers(gra, -0.01, 0.101);
+//         const auto ave = EvaluateAverageExcludingOutliers(gra, -0.01, 0.101);
+        const auto ave = EvaluateMedian(gra, -0.01, 0.101);
         auto aveLine = HorizontalLine4Graph(ave.first, gra);
         auto errUpLine = HorizontalLine4Graph(ave.first + ave.second, gra);
         auto errDownLine = HorizontalLine4Graph(ave.first - ave.second, gra);
@@ -190,6 +195,37 @@ std::pair<double, double> EvaluateAverageExcludingOutliers(const TGraphErrors* g
   }
 
   return EvaluateAverageExcludingOutliers(values, errors, chi2Max);
+}
+
+std::pair<double, double> EvaluateMedian(const std::vector<double>& values, const std::vector<double>& errors) {
+  if(values.size() != errors.size()) throw std::runtime_error("EvaluateMedian() - values.size() != errors.size()");
+  if(values.empty()) throw std::runtime_error("EvaluateMedian() - values.empty()");
+
+  std::vector<double> sortedValues = values;
+  std::vector<double> sortedErrors = errors;
+
+  std::sort(sortedValues.begin(), sortedValues.end());
+  std::sort(sortedErrors.begin(), sortedErrors.end());
+
+  const size_t nEls = values.size();
+  const size_t iMid = nEls/2;
+
+  const double medianValue = nEls%2 == 0 ? (sortedValues.at(iMid-1) + sortedValues.at(iMid))/2. : sortedValues.at(iMid);
+  const double medianError = nEls%2 == 0 ? (sortedErrors.at(iMid-1) + sortedErrors.at(iMid))/2. : sortedErrors.at(iMid);
+
+  return std::make_pair(medianValue, medianError);
+}
+
+std::pair<double, double> EvaluateMedian(const TGraphErrors* graph, double from, double to) {
+  std::vector<double> values, errors;
+  for(int iPoint=0, nPoints=graph->GetN(); iPoint<nPoints; ++iPoint) {
+    const double x = graph->GetPointX(iPoint);
+    if(x<from || x>to) continue;
+    values.emplace_back(graph->GetPointY(iPoint));
+    errors.emplace_back(graph->GetErrorY(iPoint));
+  }
+
+  return EvaluateMedian(values, errors);
 }
 
 int main(int argc, char* argv[]) {
