@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 
+# Take two arguments: the original filelist (which is an input for the extract_runnumbers.sh script) and the list with randomly selected runs.
+# Then iterate all entries in the original list, read the runnumber.txt file in the corresponding directory
+# and check if it is present in the file provided as a second argument.
+# If yes — write it to a newly created file, if not — do not write.
+# Produces filelist_filtered.txt
+
 set -euo pipefail
 
 if [[ $# -ne 2 ]]; then

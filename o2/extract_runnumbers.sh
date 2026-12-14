@@ -1,5 +1,12 @@
 #!/usr/bin/env bash
 
+# Take the input file as the first argument and iterate over all lines in it.
+# The lines inside are absolute paths to existing files.
+# Replace the filename with metrics_summary.json.
+# Read this file and extract the 6-digit number which goes between two slashes after the path provided as a second argument.
+# ./extract_runnumbers.sh localAO2DList.txt /alice/sim/2026/LHC26g5
+# Produces runnumbers.txt in the pwd and runnumber.txt in each directory where AnalysisResults.root are
+
 set -euo pipefail
 
 # Check arguments

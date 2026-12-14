@@ -1,3 +1,11 @@
+// Read the created file runnumbers.txt,
+// make an ordered set of these numbers (any repetitions should be counted only once)
+// and randomly split them in two different files with the fraction sent to the first file provided as an argument.
+// Default the value to 0.5.
+// g++ -std=c++17 -O2 -o split_run_numbers split_run_numbers.cpp
+// ./split_run_numbers runnumbers.txt 0.5
+// Produces runnumbers_1.txt and runnumbers_2.txt
+
 #include <algorithm>
 #include <cmath>
 #include <fstream>
