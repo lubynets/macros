@@ -27,15 +27,16 @@ std::string gCmdArgs{};
 bool gIsSaveMeta{false};
 bool gIsDoWeight{false};
 
-std::vector<double> pTRanges = {1., 2., 3., 4., 6., 8., 12., 20.};
-const std::vector<double> bdtBgUpperValuesVsPt = {0.02, 0.07, 0.03, 0.03, 0.03, 0.03, 0.03}; // standard
+std::vector<double> pTRanges = {2., 3., 4., 6., 8., 12., 20.};
+const std::vector<double> bdtBgUpperValuesVsPt = {0.03, 0.03, 0.03, 0.03, 0.03, 0.03}; // standard
 // const std::vector<double> bdtBgUpperValuesVsPt = {0.01, 0.01, 0.01, 0.02, 0.04}; // tight
 // const std::vector<double> bdtBgUpperValuesVsPt = {0.03, 0.03, 0.03, 0.06, 0.12}; // loose
 // const std::vector<double> bdtBgUpperValuesVsPt = {0.015, 0.015, 0.015, 0.03, 0.06}; // semitight
 // const std::vector<double> bdtBgUpperValuesVsPt = {0.05, 0.05, 0.05, 0.08, 0.16}; // veryloose
 // const std::vector<double> bdtBgUpperValuesVsPt = {0.025, 0.025, 0.025, 0.05, 0.10}; // semiloose
 
-const std::vector<double> bdtNpUpperValuesVsPt = {0.80, 0.80, 0.80, 0.80, 0.80, 0.80, 0.80}; // set pT-dependent upper cuts here
+// const std::vector<double> bdtNpUpperValuesVsPt = {0.80, 0.80, 0.80, 0.80, 0.80, 0.80, 0.80}; // set pT-dependent upper cuts here
+const std::vector<double> bdtNpUpperValuesVsPt = {1.00, 1.00, 1.00, 1.00, 1.00, 1.00}; // set pT-dependent upper cuts here
 
 constexpr std::string_view PtAxisTitle = "#it{p}_{T}(#Lambda_{c}^{+}) (GeV/#it{c})";
 constexpr std::string_view PtBAxisTitle = "#it{p}_{T}^{B} (GeV/#it{c})";

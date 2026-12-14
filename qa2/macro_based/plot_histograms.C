@@ -15,6 +15,7 @@ void plot_histograms(const std::string& fileName, const std::string& dirName) {
 
   // Prepare canvas and PDF
   TCanvas canvas("c", "Histograms", 1200, 800);
+  canvas.SetLogx();
   canvas.SetLogz();
   std::string pdfName;
   if(dirName.empty()) {
