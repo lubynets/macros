@@ -166,7 +166,8 @@ void efficiency_bdtcutset(const std::string& fileName) {
       }
     }
     leg.Draw("same");
-    cc.Print(("grEff_vs_" + tarSigShortcut + "_" + PtRangeString(iPt) + ".pdf").c_str());
+    const auto priBra = EvaluatePrintingBracket(nPts, iPt);
+    cc.Print(("grEff_vs_" + tarSigShortcut + ".pdf" + priBra).c_str());
   } // pTRanges
 
   if (gIsSaveMeta) HelperGeneral::EmbedMetaData(fileOut, "efficiency_bdtcutset_pt.cpp", gCmdArgs);

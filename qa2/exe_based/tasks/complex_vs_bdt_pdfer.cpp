@@ -24,8 +24,8 @@ std::pair<double, double> EvaluateAverageExcludingOutliers(const TGraphErrors* g
 std::pair<double, double> EvaluateMedian(const std::vector<double>& values, const std::vector<double>& errors);
 std::pair<double, double> EvaluateMedian(const TGraphErrors* graph, double from=-1e9, double to=1e9);
 
-const std::string sliceVarName{"pT"}; const std::string sliceVarUnit{"GeV/c"};
-// const std::string sliceVarName{"t"}; const std::string sliceVarUnit{"ps"};
+// const std::string sliceVarName{"pT"}; const std::string sliceVarUnit{"GeV/c"};
+const std::string sliceVarName{"t"}; const std::string sliceVarUnit{"ps"};
 
 void complex_vs_bdt_pdfer(const std::string& fileNameTemplate, const std::string& targetSignal, const std::string& wise){
   LoadMacro("styles/mc_qa2.style.cc");
