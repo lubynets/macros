@@ -4,6 +4,7 @@
 # Then iterate all entries in the original list, read the runnumber.txt file in the corresponding directory
 # and check if it is present in the file provided as a second argument.
 # If yes — write it to a newly created file, if not — do not write.
+# ./filter_filelist.sh localAO2DList.txt runnumbers_1.txt
 # Produces filelist_filtered.txt
 
 set -euo pipefail
